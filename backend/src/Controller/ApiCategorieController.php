@@ -22,6 +22,7 @@ class ApiCategorieController extends AbstractController
             'id' => $c->getId(),
             'nom' => $c->getNom(),
             'description' => $c->getDescription(),
+            'materielsCount' => $c->getMateriels()->count(),
         ], $categories);
 
         return $this->json($data);
@@ -74,7 +75,7 @@ class ApiCategorieController extends AbstractController
     {
         if (count($categorie->getMateriels()) > 0) {
             return $this->json(
-                ['error' => 'Impossible de supprimer : des matériels utilisent cette catégorie.'],
+                ['error' => 'Suppression impossible : cette catégorie contient encore du matériel.'],
                 Response::HTTP_CONFLICT
             );
         }

@@ -1,19 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import Navbar from './Navbar';
+import CategoriesPage from './CategoriesPage';
 
 function App() {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    fetch('http://localhost:8000/api/hello')
-      .then((res) => res.json())
-      .then((json) => setData(json))
-      .catch((err) => console.error('Erreur API :', err));
-  }, []);
+  const [activeTab, setActiveTab] = useState('categories');
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
-      <h1>Test React + Symfony</h1>
-      {data ? <p>{data.message}</p> : <p>Chargement depuis Symfony...</p>}
+    <div className="bg-light min-vh-100 pb-5">
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+
+      <main>
+        {activeTab === 'dashboard' && (
+          <div className="container mt-4">
+            <div className="alert alert-info">Tableau de bord — Bientôt disponible</div>
+          </div>
+        )}
+
+        {activeTab === 'materiels' && (
+          <div className="container mt-4">
+            <div className="alert alert-info">Gestion des Matériels — Bientôt disponible</div>
+          </div>
+        )}
+
+        {activeTab === 'categories' && <CategoriesPage />}
+
+        {activeTab === 'employes' && (
+          <div className="container mt-4">
+            <div className="alert alert-info">Gestion des Employés — Bientôt disponible</div>
+          </div>
+        )}
+
+        {activeTab === 'affectations' && (
+          <div className="container mt-4">
+            <div className="alert alert-info">Gestion des Affectations — Bientôt disponible</div>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
