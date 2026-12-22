@@ -8,13 +8,13 @@ export default function Navbar({ activeTab, setActiveTab }) {
   ];
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav className="navbar_nav navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
       <div className="container">
         <button
           className="navbar-brand btn btn-link text-decoration-none fw-bold"
           onClick={() => setActiveTab('dashboard')}
         >
-          Gestion Parc IT
+          Gestion Des Matériels
         </button>
 
         <button

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Navbar from './Navbar';
 import CategoriesPage from './CategoriesPage';
+import MaterielsPage from './MaterielsPage';
 
 function App() {
   const [activeTab, setActiveTab] = useState('categories');
@@ -16,11 +17,7 @@ function App() {
           </div>
         )}
 
-        {activeTab === 'materiels' && (
-          <div className="container mt-4">
-            <div className="alert alert-info">Gestion des Matériels — Bientôt disponible</div>
-          </div>
-        )}
+        {activeTab === 'materiels' && <MaterielsPage/>}
 
         {activeTab === 'categories' && <CategoriesPage />}
 

@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[Route('/api/categories')]
 class ApiCategorieController extends AbstractController
@@ -27,9 +28,33 @@ class ApiCategorieController extends AbstractController
 
         return $this->json($data);
     }
+       #[Route('/{id}', name: 'api_categorie_show', methods: ['GET'])]
+    public function show(Categorie $categorie): JsonResponse
+    {
+        $materiels = [];
+
+        if (method_exists($categorie, 'getMateriels')) {
+            foreach ($categorie->getMateriels() as $m) {
+                $materiels[] = [
+                    'id' => $m->getId(),
+                    'reference' => method_exists($m, 'getReference') ? $m->getReference() : 'N/A',
+                    'nom' => $m->getNom(),
+                    'statut' => $m->getStatut(),
+                ];
+            }
+        }
+
+        return $this->json([
+            'id' => $categorie->getId(),
+            'nom' => $categorie->getNom(),
+            'description' => $categorie->getDescription(),
+            'materiels' => $materiels,
+        ]);
+    }
+
 
     #[Route('', name: 'api_categorie_create', methods: ['POST'])]
-    public function create(Request $request, EntityManagerInterface $em): JsonResponse
+    public function create(Request $request, EntityManagerInterface $em, ValidatorInterface $validator): JsonResponse
     {
         $payload = json_decode($request->getContent(), true);
         if (empty($payload['nom'])) {
@@ -39,6 +64,19 @@ class ApiCategorieController extends AbstractController
         $categorie = new Categorie();
         $categorie->setNom(trim($payload['nom']));
         $categorie->setDescription($payload['description'] ?? null);
+
+        $errors = $validator->validate($categorie);
+
+        if (count($errors) > 0) {
+            $messages = [];
+            foreach ($errors as $error) {
+                $messages[$error->getPropertyPath()] = $error->getMessage();
+            }
+
+            return $this->json(['errors' => $messages], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+    
 
         $em->persist($categorie);
         $em->flush();
